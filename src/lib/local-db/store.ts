@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { ModuleKey } from '@/types/database';
@@ -75,8 +76,15 @@ const ALL_TABLES: LocalTableName[] = [
 ];
 
 function getDbFilePath(): string {
-  return process.env.BIZOS_LOCAL_DB_PATH || path.join(process.cwd(), '.bizos-local-db.json');
+  if (process.env.BIZOS_LOCAL_DB_PATH) return process.env.BIZOS_LOCAL_DB_PATH;
+  // Vercel serverless bundles are read-only outside os.tmpdir() (/tmp)
+  if (process.env.VERCEL) return path.join(os.tmpdir(), 'bizos-local-db.json');
+  return path.join(process.cwd(), '.bizos-local-db.json');
 }
+
+const globalForDb = globalThis as unknown as {
+  __bizosMemoryFallback?: LocalDbSchema;
+};
 
 function isoDaysAgo(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString();
@@ -884,11 +892,22 @@ export function loadLocalDb(): LocalDbSchema {
     }
   }
 
+  if (!process.env.BIZOS_LOCAL_DB_PATH && globalForDb.__bizosMemoryFallback) {
+    return globalForDb.__bizosMemoryFallback;
+  }
+
   const seeded = createInitialLocalDb();
   saveLocalDb(seeded);
   return seeded;
 }
 
 export function saveLocalDb(db: LocalDbSchema): void {
-  fs.writeFileSync(/*turbopackIgnore: true*/ getDbFilePath(), JSON.stringify(db, null, 2), 'utf8');
+  if (!process.env.BIZOS_LOCAL_DB_PATH) {
+    globalForDb.__bizosMemoryFallback = db;
+  }
+  try {
+    fs.writeFileSync(/*turbopackIgnore: true*/ getDbFilePath(), JSON.stringify(db, null, 2), 'utf8');
+  } catch {
+    // Fallback safely to in-memory state on read-only serverless filesystems
+  }
 }

@@ -6,8 +6,6 @@ import {
 } from '@/lib/security';
 import { extractedInvoiceSchema } from '@/lib/validation/schemas';
 import {
-  AiConfigurationError,
-  AiQuotaError,
   checkAndLogAiAccess,
   generateStructuredGeminiJson,
   recordAiUsage,
@@ -84,6 +82,7 @@ export async function POST(req: NextRequest) {
       userId: ctx.user.id,
       feature: 'invoice_scanner',
       status: 'success',
+      model: result.model,
       promptTokens: result.promptTokens,
       completionTokens: result.completionTokens,
     });
@@ -94,12 +93,6 @@ export async function POST(req: NextRequest) {
       extracted,
     });
   } catch (err) {
-    if (err instanceof AiConfigurationError) {
-      return jsonError(err.message, 503, { code: 'GEMINI_UNCONFIGURED' });
-    }
-    if (err instanceof AiQuotaError) {
-      return jsonError(err.message, 429, { code: 'AI_QUOTA_EXCEEDED' });
-    }
     if (businessIdForLog && userIdForLog) {
       await recordAiUsage({
         businessId: businessIdForLog,

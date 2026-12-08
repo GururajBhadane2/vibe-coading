@@ -4,19 +4,17 @@ import { requireProtectedApi } from '@/lib/auth/request-guard';
 import { copilotRequestSchema } from '@/lib/validation/schemas';
 import { sanitizePromptInput } from '@/lib/security';
 import {
-  AiConfigurationError,
-  AiQuotaError,
   checkAndLogAiAccess,
   generateStructuredGeminiJson,
   recordAiUsage,
 } from '@/lib/ai/gemini';
 import { getAuthorizedBusinessSnapshot } from '@/lib/ai/business-context';
 import { formatINR } from '@/lib/money';
-import { handleApiError, jsonError, jsonOk } from '@/lib/api-response';
+import { handleApiError, jsonOk } from '@/lib/api-response';
 
 const copilotResponseSchema = z.object({
   answer: z.string().min(1),
-  keyInsights: z.array(z.string()).default([]),
+  keyInsights: z.array(z.string()).catch([]),
   supportingNumbers: z
     .array(
       z.object({
@@ -24,9 +22,9 @@ const copilotResponseSchema = z.object({
         value: z.string(),
       })
     )
-    .default([]),
-  recommendations: z.array(z.string()).default([]),
-  dateRange: z.string().default('Last 30 days'),
+    .catch([]),
+  recommendations: z.array(z.string()).catch([]),
+  dateRange: z.string().catch('Last 30 days'),
 });
 
 export async function POST(req: NextRequest) {
@@ -124,18 +122,13 @@ export async function POST(req: NextRequest) {
       userId: ctx.user.id,
       feature: 'copilot',
       status: 'success',
+      model: result.model,
       promptTokens: result.promptTokens,
       completionTokens: result.completionTokens,
     });
 
     return jsonOk({ response: structured });
   } catch (err) {
-    if (err instanceof AiConfigurationError) {
-      return jsonError(err.message, 503, { code: 'GEMINI_UNCONFIGURED' });
-    }
-    if (err instanceof AiQuotaError) {
-      return jsonError(err.message, 429, { code: 'AI_QUOTA_EXCEEDED' });
-    }
     if (businessIdForLog && userIdForLog) {
       await recordAiUsage({
         businessId: businessIdForLog,

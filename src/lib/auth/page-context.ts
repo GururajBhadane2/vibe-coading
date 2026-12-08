@@ -4,18 +4,12 @@ import {
   requireBusinessContext,
   type ActiveBusinessContext,
 } from '@/lib/auth/business-guard';
-import { getServerEnvStatus } from '@/lib/env';
 
 export type PageContextResult =
   | { status: 'unconfigured' }
   | { status: 'ready'; ctx: ActiveBusinessContext };
 
 export async function loadAppPageContext(): Promise<PageContextResult> {
-  const env = getServerEnvStatus();
-  if (!env.supabaseConfigured) {
-    return { status: 'unconfigured' };
-  }
-
   try {
     const ctx = await requireBusinessContext();
     return { status: 'ready', ctx };

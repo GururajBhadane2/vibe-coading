@@ -213,15 +213,17 @@ export function SettingsClient({
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="rounded-xl border border-slate-200 p-3 flex items-center justify-between">
-            <span className="font-medium text-slate-700">Supabase Auth & RLS</span>
-            <Badge variant={envStatus.supabaseConfigured ? 'emerald' : 'amber'}>
-              {envStatus.supabaseConfigured ? 'Connected' : 'Missing Env'}
+            <span className="font-medium text-slate-700">
+              {envStatus.supabaseConfigured ? 'Supabase Auth & RLS' : 'Workspace Mode'}
+            </span>
+            <Badge variant="emerald">
+              {envStatus.supabaseConfigured ? 'Connected' : 'Open Access (Local DB)'}
             </Badge>
           </div>
           <div className="rounded-xl border border-slate-200 p-3 flex items-center justify-between">
             <span className="font-medium text-slate-700">Google Gemini AI</span>
             <Badge variant={envStatus.geminiConfigured ? 'emerald' : 'amber'}>
-              {envStatus.geminiConfigured ? 'Connected' : 'Key Missing'}
+              {envStatus.geminiConfigured ? `Connected (${envStatus.geminiModel})` : 'Key Missing'}
             </Badge>
           </div>
           <div className="rounded-xl border border-slate-200 p-3 flex items-center justify-between">

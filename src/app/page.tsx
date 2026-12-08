@@ -9,169 +9,272 @@ import {
   Truck,
   ArrowRight,
   CheckCircle2,
+  Cpu,
+  IndianRupee,
+  Zap,
+  Layers,
 } from 'lucide-react';
 import { getServerEnvStatus } from '@/lib/env';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-export default async function HomePage() {
+export default function HomePage() {
   const env = getServerEnvStatus();
-  let isAuthenticated = false;
-
-  if (env.supabaseConfigured) {
-    const supabase = await createSupabaseServerClient();
-    if (supabase) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      isAuthenticated = Boolean(user);
-    }
-  }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
-      <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200/75 bizos-glass">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shadow-[0_4px_14px_rgba(5,150,105,0.3)]">
               <TrendingUp className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold tracking-tight">BizOS</span>
-            <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-              AI
+            <div className="flex items-center gap-1.5">
+              <span className="text-lg font-bold tracking-tight text-slate-950">BizOS</span>
+              <span className="rounded-md bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                AI
+              </span>
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-3 py-1 text-xs font-medium text-emerald-900">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>
+              Backend Live · {env.geminiConfigured ? `Gemini (${env.geminiModel})` : 'Deterministic Analytics Ready'}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-              >
-                Open Dashboard
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/signup"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-                >
-                  Start Free
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </>
-            )}
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/intelligence"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100/80 transition-colors"
+            >
+              <Sparkles className="h-4 w-4 text-emerald-600" />
+              AI Hub
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(5,150,105,0.3)] hover:from-emerald-600 hover:to-emerald-700 transition-all"
+            >
+              Open Workspace
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-20">
-        <section className="text-center max-w-3xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-            <Sparkles className="h-3.5 w-3.5" />
-            Built for Indian MSMEs · GST Ready · Integer-Paise Precision
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            Manage Smarter. Grow Faster.{' '}
-            <span className="text-emerald-600">Powered by AI.</span>
-          </h1>
-          <p className="text-lg text-slate-600 leading-relaxed">
-            BizOS AI is the unified business operating system for Indian retail
-            shops, hotels, cafés, restaurants, and wholesale suppliers — combining
-            atomic GST billing, real-time stock control, and Gemini-powered
-            decision intelligence.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link
-              href={isAuthenticated ? '/dashboard' : '/signup'}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-emerald-700"
-            >
-              {isAuthenticated ? 'Go to Dashboard' : 'Launch Your Business OS'}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Existing Account Login
-            </Link>
-          </div>
-
-          {!env.supabaseConfigured && (
-            <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-900">
-              <p className="font-semibold">Environment Setup Notice</p>
-              <p className="mt-1 text-xs text-amber-800">
-                Supabase environment variables (
-                <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>,{' '}
-                <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>)
-                are not yet configured. Add them to{' '}
-                <code className="font-mono">.env.local</code> and apply the SQL
-                migrations in <code className="font-mono">supabase/migrations/</code>.
-              </p>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-18 space-y-16">
+        {/* Executive Hero */}
+        <section className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              Open Access · Instant Workspace · Integer-Paise GST Engine
             </div>
-          )}
-        </section>
 
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            {
-              icon: ShoppingBag,
-              title: 'Retail Shops',
-              desc: 'Fast POS billing, SKU margins, dead stock alerts, and customer credit ledgers.',
-            },
-            {
-              icon: Hotel,
-              title: 'Hotels & Stays',
-              desc: 'Room calendar, conflict-free reservations, housekeeping, and AI occupancy forecasts.',
-            },
-            {
-              icon: Coffee,
-              title: 'Cafés & Kitchens',
-              desc: 'Table floorplan, live Kitchen Display System (KDS), recipe BOM, and dish margins.',
-            },
-            {
-              icon: Truck,
-              title: 'Suppliers & Payables',
-              desc: 'AI invoice scanner, due-date tracking, part payments, and overdue prioritization.',
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3 shadow-xs"
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-950 leading-[1.08]">
+              Manage Smarter.
+              <br />
+              Grow Faster.{' '}
+              <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 bg-clip-text text-transparent">
+                Powered by AI.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+              BizOS AI unifies atomic GST billing, real-time inventory ledgers,
+              hospitality &amp; café operations, supplier payables, and grounded
+              Google Gemini decision intelligence — ready to use openly with zero login barriers.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_6px_20px_rgba(5,150,105,0.28)] hover:from-emerald-600 hover:to-emerald-700 transition-all"
               >
-                <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h2 className="text-base font-bold text-slate-900">{item.title}</h2>
-                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                Enter Live Dashboard
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/intelligence"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0B1220] px-5 py-3.5 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors"
+              >
+                <Sparkles className="h-4 w-4 text-emerald-400" />
+                Launch AI Copilot
+              </Link>
+              <Link
+                href="/onboarding"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              >
+                New Business Setup
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-lg">
+              <div>
+                <p className="text-xl font-extrabold text-slate-950 tabular-nums">45</p>
+                <p className="text-xs text-slate-500">Full-Stack Routes</p>
               </div>
-            );
-          })}
+              <div>
+                <p className="text-xl font-extrabold text-emerald-600 tabular-nums">1 Paise</p>
+                <p className="text-xs text-slate-500">Zero Float Drift</p>
+              </div>
+              <div>
+                <p className="text-xl font-extrabold text-slate-950 tabular-nums">5 Pillars</p>
+                <p className="text-xs text-slate-500">Health &amp; Forecasting</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Classy Live System Preview Panel */}
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl bg-[#0B1220] text-white p-6 sm:p-7 shadow-[0_24px_60px_-15px_rgba(11,18,32,0.4)] border border-slate-800 bizos-grid-dark space-y-5">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+                    <Cpu className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-white">BizOS Runtime Telemetry</p>
+                    <p className="text-[11px] text-slate-400">Live Backend &amp; AI Readiness</p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Active
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5">
+                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <IndianRupee className="h-3.5 w-3.5 text-emerald-400" />
+                    Financial Engine
+                  </div>
+                  <p className="text-sm font-bold text-white mt-1">Integer Paise</p>
+                  <p className="text-[11px] text-emerald-300 mt-0.5">Basis-point GST</p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5">
+                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <Zap className="h-3.5 w-3.5 text-amber-400" />
+                    Gemini Copilot
+                  </div>
+                  <p className="text-sm font-bold text-white mt-1 truncate">{env.geminiModel}</p>
+                  <p className="text-[11px] text-emerald-300 mt-0.5">
+                    {env.geminiConfigured ? 'Key Connected' : 'Setup Needed'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-gradient-to-r from-emerald-500/15 to-sky-500/10 border border-emerald-400/20 p-4 space-y-2">
+                <p className="text-xs font-semibold text-emerald-200 flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5" />
+                  Immediate Open Workspace
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Pre-loaded with realistic Indian MSME operations — billing, stock
+                  velocity, receivables, hotel rooms, café KDS, and Gemini Vision OCR.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between pt-1 text-xs">
+                <span className="text-slate-400">
+                  Storage: {env.supabaseConfigured ? 'Supabase Cloud' : 'Open Local Store'}
+                </span>
+                <Link
+                  href="/billing"
+                  className="font-semibold text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1"
+                >
+                  Open POS Billing <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section className="rounded-3xl bg-slate-900 text-white p-8 sm:p-12 grid md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Enterprise-Grade Multi-Tenant Security
+        {/* 4 Industry Verticals */}
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                Modular Vertical Architecture
+              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-950 mt-1">
+                Built for Four High-Volume MSME Sectors
+              </h2>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold">
+            <Link
+              href="/settings#modules"
+              className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1"
+            >
+              Configure Modules <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                href: '/modules/retail',
+                icon: ShoppingBag,
+                accent: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+                title: 'Retail Shops',
+                desc: 'Fast POS billing, SKU profitability, dead stock capital alerts, and credit aging.',
+              },
+              {
+                href: '/modules/hotel',
+                icon: Hotel,
+                accent: 'bg-sky-50 text-sky-700 border-sky-200/70',
+                title: 'Hotels & Stays',
+                desc: 'Room status board, conflict-free stays, housekeeping, and AI occupancy forecasts.',
+              },
+              {
+                href: '/modules/cafe',
+                icon: Coffee,
+                accent: 'bg-amber-50 text-amber-700 border-amber-200/70',
+                title: 'Cafés & Kitchens',
+                desc: 'Table floorplan, live Kitchen Display System (KDS), recipe BOM, and dish margins.',
+              },
+              {
+                href: '/modules/supplier',
+                icon: Truck,
+                accent: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
+                title: 'Suppliers & Payables',
+                desc: 'AI invoice scanner, due-date priority, part settlements, and overdue tracking.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group rounded-2xl border border-slate-200/85 bg-white p-6 space-y-3.5 shadow-[0_1px_2px_rgba(11,18,32,0.04),0_8px_20px_-8px_rgba(11,18,32,0.07)] hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md transition-all duration-200"
+                >
+                  <div className={`h-11 w-11 rounded-xl border flex items-center justify-center ${item.accent}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold text-slate-950">{item.title}</h3>
+                    <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Architecture & Security */}
+        <section className="rounded-3xl bg-[#0B1220] text-white p-8 sm:p-12 grid md:grid-cols-2 gap-8 items-center border border-slate-800 bizos-grid-dark shadow-xl">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Enterprise-Grade Architecture &amp; Grounded AI
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               BizOS Intelligence + Atomic Accounting
             </h2>
             <p className="text-slate-300 text-sm leading-relaxed">
-              Ask your AI Business Copilot about profits, top SKUs, or overdue
-              credit in plain English or voice. Every number is computed in
-              integer paise from your RLS-isolated PostgreSQL database — never
-              guessed.
+              Ask your AI Business Copilot about net profit, fast-moving SKUs, or
+              pending credit in plain English or voice. Every rupee figure is
+              computed deterministically in integer paise — never hallucinated.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -179,16 +282,16 @@ export default async function HomePage() {
               'AI Copilot & Voice Assistant',
               'Gemini Vision Invoice Scanner',
               'Deterministic Health Score (0-100)',
-              'Transactional Stock & GST Billing',
+              'Atomic Stock & GST Billing',
               'Daily P&L & Cashflow Reports',
-              'Validated JSON Backup & Demo Mode',
+              'Zod-Validated JSON Backup',
             ].map((feature) => (
               <div
                 key={feature}
-                className="flex items-center gap-2 rounded-xl bg-slate-800/80 px-3.5 py-2.5 text-slate-100"
+                className="flex items-center gap-2.5 rounded-xl bg-white/[0.06] border border-white/10 px-3.5 py-2.5 text-slate-100"
               >
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>{feature}</span>
+                <span className="text-xs sm:text-sm font-medium">{feature}</span>
               </div>
             ))}
           </div>

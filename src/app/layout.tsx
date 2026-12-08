@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+      <body className="min-h-full bg-[#F4F6FB] text-[#0B1220] flex flex-col">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

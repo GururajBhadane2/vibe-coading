@@ -189,14 +189,14 @@ export function CopilotPanel({ geminiConfigured }: { geminiConfigured: boolean }
         />
       )}
 
-      <Card className="overflow-hidden">
-        <div className="border-b border-slate-100 bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+      <Card className="overflow-hidden border-slate-200/90">
+        <div className="border-b border-slate-800 bg-[#0B1220] text-white px-5 py-4 flex items-center justify-between bizos-grid-dark">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold">AI Business Copilot & Voice Assistant</h2>
+              <h2 className="text-sm font-bold">AI Business Copilot &amp; Voice Assistant</h2>
               <p className="text-xs text-slate-300">
                 Strictly grounded in your business database · Zero fabricated figures
               </p>

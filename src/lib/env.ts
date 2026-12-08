@@ -1,3 +1,5 @@
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
 export interface EnvStatus {
   supabaseConfigured: boolean;
   supabaseServiceConfigured: boolean;
@@ -23,7 +25,7 @@ export function getServerEnvStatus(): EnvStatus {
   const pub = getPublicSupabaseConfig();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '';
   const geminiKey = process.env.GEMINI_API_KEY?.trim() ?? '';
-  const geminiModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  const geminiModel = getGeminiModel();
 
   return {
     supabaseConfigured: pub.configured,
@@ -42,5 +44,5 @@ export function getGeminiApiKey(): string | null {
 }
 
 export function getGeminiModel(): string {
-  return process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 }

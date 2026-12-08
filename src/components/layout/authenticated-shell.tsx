@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { loadAppPageContext } from '@/lib/auth/page-context';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getServerEnvStatus } from '@/lib/env';
 import { AppShell } from '@/components/layout/app-shell';
 import { SetupRequiredCard } from '@/components/layout/setup-banner';
 import type { ActiveBusinessContext } from '@/lib/auth/business-guard';
@@ -11,6 +12,7 @@ export async function AuthenticatedShell({
   children: (ctx: ActiveBusinessContext) => React.ReactNode;
 }) {
   const result = await loadAppPageContext();
+  const env = getServerEnvStatus();
 
   if (result.status === 'unconfigured') {
     return (
@@ -58,6 +60,7 @@ export async function AuthenticatedShell({
       enabledModules={ctx.enabledModules}
       userEmail={ctx.user.email}
       alertCount={alertCount}
+      openMode={!env.supabaseConfigured}
     >
       {children(ctx)}
     </AppShell>

@@ -37,6 +37,7 @@ interface AppShellProps {
   enabledModules: ModuleKey[];
   userEmail: string;
   alertCount?: number;
+  openMode?: boolean;
 }
 
 const CORE_NAV = [
@@ -67,6 +68,7 @@ export function AppShell({
   enabledModules,
   userEmail,
   alertCount = 0,
+  openMode = false,
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -105,23 +107,33 @@ export function AppShell({
     .toUpperCase();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200/80 px-3 py-4">
+    <div className="flex h-full flex-col justify-between bg-[#0B1220] text-slate-200 border-r border-slate-800/80 px-3.5 py-5 bizos-grid-dark overflow-y-auto">
       <div className="space-y-6">
-        <Link href="/dashboard" className="flex items-center gap-2.5 px-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-            <TrendingUp className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="text-lg font-bold tracking-tight text-slate-900">
-              BizOS
-            </span>
-            <span className="ml-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-              AI
-            </span>
+        <Link href="/dashboard" className="flex items-center justify-between px-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-[0_4px_14px_rgba(16,185,129,0.4)]">
+              <TrendingUp className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-bold tracking-tight text-white">
+                  BizOS
+                </span>
+                <span className="rounded-md bg-emerald-500/20 border border-emerald-400/30 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  AI
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 tracking-wide uppercase">
+                Executive OS
+              </p>
+            </div>
           </div>
         </Link>
 
         <nav className="space-y-1">
+          <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            Operations
+          </p>
           {CORE_NAV.map((item) => {
             const Icon = item.icon;
             const active =
@@ -131,15 +143,16 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
                   active
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-[0_4px_14px_rgba(16,185,129,0.3)]'
+                    : 'text-slate-300 hover:bg-white/6 hover:text-white'
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-white' : 'text-slate-400')} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -150,29 +163,30 @@ export function AppShell({
               href="/intelligence"
               onClick={() => setMobileOpen(false)}
               className={cn(
-                'flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                'mt-2 flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-all border',
                 pathname.startsWith('/intelligence')
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-700 bg-emerald-50/70 hover:bg-emerald-100/70'
+                  ? 'bg-gradient-to-r from-emerald-500/25 to-teal-500/20 border-emerald-400/50 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+                  : 'bg-white/[0.04] border-white/10 text-emerald-200 hover:bg-emerald-500/15 hover:border-emerald-400/35'
               )}
             >
               <span className="flex items-center gap-3">
-                <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" />
+                <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
                 <span>BizOS Intelligence</span>
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700 bg-white/80 px-1.5 py-0.5 rounded">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded-md">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 AI
               </span>
             </Link>
           )}
         </nav>
 
-        <div className="space-y-1.5">
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Modules
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            Industry Modules
           </p>
           {visibleModules.length === 0 ? (
-            <p className="px-3 py-1 text-xs text-slate-400">
+            <p className="px-3 py-1 text-xs text-slate-500">
               No industry modules active
             </p>
           ) : (
@@ -185,13 +199,13 @@ export function AppShell({
                   href={mod.href}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                    'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all',
                     active
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-white/12 text-white border border-white/15'
+                      : 'text-slate-300 hover:bg-white/6 hover:text-white'
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-emerald-400' : 'text-slate-400')} />
                   <span>{mod.label}</span>
                 </Link>
               );
@@ -199,19 +213,19 @@ export function AppShell({
           )}
         </div>
 
-        <div className="pt-2 border-t border-slate-100">
+        <div className="pt-3 border-t border-white/10">
           <Link
             href="/settings"
             onClick={() => setMobileOpen(false)}
             className={cn(
-              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all',
               pathname.startsWith('/settings')
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-white/12 text-white'
+                : 'text-slate-300 hover:bg-white/6 hover:text-white'
             )}
           >
-            <Settings className="h-4 w-4 shrink-0" />
-            <span>Settings</span>
+            <Settings className="h-4 w-4 shrink-0 text-slate-400" />
+            <span>Settings & Backup</span>
           </Link>
         </div>
       </div>
@@ -219,11 +233,11 @@ export function AppShell({
       <Link
         href="/settings#modules"
         onClick={() => setMobileOpen(false)}
-        className="mt-6 block rounded-2xl border border-emerald-100 bg-emerald-50/80 p-3.5 hover:bg-emerald-100/70 transition-colors"
+        className="mt-6 block rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-500/15 via-slate-900/80 to-teal-500/10 p-3.5 hover:border-emerald-400/40 transition-all"
       >
-        <p className="text-xs font-semibold text-slate-900">Need more features?</p>
-        <div className="mt-1 flex items-center justify-between text-xs text-emerald-700 font-medium">
-          <span>Enable modules in Settings</span>
+        <p className="text-xs font-semibold text-white">Customize Modules</p>
+        <div className="mt-1 flex items-center justify-between text-xs text-emerald-300 font-medium">
+          <span>Enable verticals in Settings</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </div>
       </Link>
@@ -231,7 +245,13 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex">
+    <div className="min-h-screen flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#0B1220] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
@@ -241,14 +261,14 @@ export function AppShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-64 max-w-[80vw] h-full">
+          <div className="relative z-10 w-64 max-w-[82vw] h-full">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -260,19 +280,19 @@ export function AppShell({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="no-print sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="no-print sticky top-0 z-30 h-16 bizos-glass border-b border-slate-200/75 px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+              className="lg:hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="relative flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-1.5">
-              <Store className="h-4 w-4 text-slate-500 shrink-0" />
+            <div className="relative flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <Store className="h-4 w-4 text-emerald-600 shrink-0" />
               <select
                 aria-label="Active business"
                 value={business.id}
@@ -289,17 +309,32 @@ export function AppShell({
               <ChevronDown className="h-3.5 w-3.5 text-slate-400 pointer-events-none -ml-4" />
             </div>
 
+            {openMode && (
+              <Badge variant="emerald" className="hidden md:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Open Access
+              </Badge>
+            )}
+
             {business.is_demo && (
-              <Badge variant="indigo" className="hidden sm:inline-flex">
+              <Badge variant="indigo" className="hidden xl:inline-flex">
                 Sample Demo Mode
               </Badge>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <Link
+              href="/intelligence"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/80 transition-colors"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              Gemini AI Live
+            </Link>
+
             <Link
               href="/onboarding"
-              className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
             >
               <Plus className="h-3.5 w-3.5" />
               New Business
@@ -307,7 +342,7 @@ export function AppShell({
 
             <Link
               href="/products"
-              className="relative rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
+              className="relative rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 shadow-2xs"
               aria-label="Alerts"
             >
               <Bell className="h-4 w-4" />
@@ -320,25 +355,27 @@ export function AppShell({
 
             <div className="flex items-center gap-2 pl-1">
               <div
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-slate-800 to-[#0B1220] text-xs font-bold text-white shadow-xs"
                 title={userEmail}
               >
                 {initial}
               </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                title="Sign out"
-                aria-label="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              {!openMode && (
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>

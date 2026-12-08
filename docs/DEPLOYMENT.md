@@ -17,7 +17,7 @@
 ## 2. Google Gemini API Setup
 
 1. Create an API key in [Google AI Studio](https://aistudio.google.com/).
-2. Set `GEMINI_API_KEY` (server-side only — never expose with `NEXT_PUBLIC_`) and optionally `GEMINI_MODEL=gemini-2.5-flash`.
+2. Set `GEMINI_API_KEY` (server-side only — never expose with `NEXT_PUBLIC_`) and optionally `GEMINI_MODEL=gemini-3.5-flash-lite`.
 
 ## 3. GitHub & Vercel Deployment
 
@@ -38,6 +38,6 @@
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (`gemini-2.5-flash`)
+   - `GEMINI_MODEL` (`gemini-3.5-flash-lite`)
    - `NEXT_PUBLIC_APP_URL` (`https://<your-vercel-domain>.vercel.app`)
 4. Deploy and verify `GET /api/health` returns `supabaseConfigured: true` and `geminiConfigured: true`.

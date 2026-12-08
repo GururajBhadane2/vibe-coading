@@ -8,7 +8,15 @@ import {
 } from '@/lib/security';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { extractedInvoiceSchema } from '@/lib/validation/schemas';
-import { AiConfigurationError, checkAndLogAiAccess } from '@/lib/ai/gemini';
+import {
+  AiConfigurationError,
+  AiQuotaError,
+  checkAndLogAiAccess,
+  generateStructuredGeminiJson,
+  parseGeminiJsonResponse,
+} from '@/lib/ai/gemini';
+import { handleApiError } from '@/lib/api-response';
+import { DEFAULT_GEMINI_MODEL, getGeminiModel } from '@/lib/env';
 
 const mockGetUser = vi.fn();
 const mockFrom = vi.fn();
@@ -32,6 +40,7 @@ describe('Security, Business Isolation & AI Validation', () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://demo.supabase.co';
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'demo-anon-key';
     delete process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_MODEL;
   });
 
   it('rejects cross-origin mutating requests (CSRF defense)', () => {
@@ -158,5 +167,41 @@ describe('Security, Business Isolation & AI Validation', () => {
         items: [],
       })
     ).toThrow();
+  });
+
+  it('defaults to gemini-3.5-flash-lite, strips fenced JSON, and falls back on 404 models', async () => {
+    expect(getGeminiModel()).toBe(DEFAULT_GEMINI_MODEL);
+    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.5-flash-lite');
+
+    expect(parseGeminiJsonResponse<{ ok: boolean }>('```json\n{"ok":true}\n```')).toEqual({
+      ok: true,
+    });
+
+    process.env.GEMINI_MODEL = 'gemini-2.5-flash';
+    const generateContent = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('NOT_FOUND'), { status: 404 }))
+      .mockResolvedValueOnce({
+        text: '{"answer":"All good"}',
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 },
+      });
+
+    const res = await generateStructuredGeminiJson<{ answer: string }>({
+      ai: { models: { generateContent } } as unknown as Parameters<
+        typeof generateStructuredGeminiJson
+      >[0]['ai'],
+      systemInstruction: 'Return JSON',
+      contents: 'Status?',
+    });
+
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(res.data.answer).toBe('All good');
+    expect(res.model).toBe('gemini-3.5-flash-lite');
+
+    const unconfiguredRes = handleApiError(new AiConfigurationError());
+    expect(unconfiguredRes.status).toBe(503);
+
+    const quotaRes = handleApiError(new AiQuotaError());
+    expect(quotaRes.status).toBe(429);
   });
 });

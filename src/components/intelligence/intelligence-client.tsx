@@ -11,6 +11,7 @@ import {
   ScanLine,
   Check,
   X,
+  Activity,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -82,16 +83,51 @@ type IntelTab =
 
 export function IntelligenceClient({
   initialData,
+  initialTab,
 }: {
   initialData: IntelligenceDataPayload;
+  initialTab?: string;
 }) {
   const { toast } = useToast();
-  const [tab, setTab] = React.useState<IntelTab>('copilot');
+  const validTabs: IntelTab[] = ['copilot', 'forecast', 'inventory', 'scanner', 'health', 'customers', 'daily'];
+  const resolvedInitialTab: IntelTab =
+    initialTab && validTabs.includes(initialTab as IntelTab)
+      ? (initialTab as IntelTab)
+      : 'copilot';
+  const [tab, setTab] = React.useState<IntelTab>(resolvedInitialTab);
   const [forecastHorizon, setForecastHorizon] = React.useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [savedRecs, setSavedRecs] = React.useState<SavedRecommendation[]>(
     initialData.savedRecommendations
   );
   const [syncingRecs, setSyncingRecs] = React.useState(false);
+  const [aiPing, setAiPing] = React.useState<{
+    checking: boolean;
+    result?: { connected: boolean; model: string; latencyMs: number; storageMode: string };
+    error?: string;
+  }>({ checking: false });
+
+  async function verifyLiveAi() {
+    setAiPing({ checking: true });
+    try {
+      const res = await fetch('/api/ai/status', { method: 'POST' });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setAiPing({ checking: false, error: json.error || 'AI verification failed' });
+        return;
+      }
+      setAiPing({ checking: false, result: json.data });
+      toast({
+        title: `Live AI Verified (${json.data.model})`,
+        description: `Responded in ${json.data.latencyMs}ms · Backend: ${json.data.storageMode}`,
+        type: 'success',
+      });
+    } catch (err) {
+      setAiPing({
+        checking: false,
+        error: err instanceof Error ? err.message : 'Network error',
+      });
+    }
+  }
 
   const forecastSeries = React.useMemo(() => {
     const src =
@@ -170,24 +206,57 @@ export function IntelligenceClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900">BizOS Intelligence</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
+              BizOS Intelligence
+            </h1>
             <Badge variant="emerald">AI Hub</Badge>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 mt-0.5">
             AI Business Copilot, deterministic health scoring, forecasting, smart inventory, and Gemini Vision scanning.
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 flex items-center gap-3">
-          <span className="text-xs text-slate-500">Health Score</span>
-          <span className="text-lg font-extrabold text-emerald-600 tabular-nums">
-            {healthScore.overallScore}/100
-          </span>
-          <Badge variant="emerald">{healthScore.grade}</Badge>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 flex items-center gap-2.5 shadow-2xs">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-semibold text-slate-700">
+              {aiPing.result
+                ? `${aiPing.result.model} · ${aiPing.result.latencyMs}ms`
+                : initialData.geminiConfigured
+                ? 'Gemini AI Connected'
+                : 'Gemini Key Needed'}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={verifyLiveAi}
+              disabled={aiPing.checking}
+              className="h-7 px-2.5 text-[11px]"
+            >
+              <Activity className="h-3 w-3 text-emerald-600" />
+              {aiPing.checking ? 'Testing...' : 'Verify Live AI'}
+            </Button>
+          </div>
+
+          <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-2 flex items-center gap-3 shadow-2xs">
+            <span className="text-xs text-slate-500">Health Score</span>
+            <span className="text-lg font-extrabold text-emerald-600 tabular-nums">
+              {healthScore.overallScore}/100
+            </span>
+            <Badge variant="emerald">{healthScore.grade}</Badge>
+          </div>
         </div>
       </div>
+
+      {aiPing.error && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          {aiPing.error}
+        </div>
+      )}
 
       {/* Sub-navigation */}
       <div className="flex flex-wrap gap-2">

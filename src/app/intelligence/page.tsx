@@ -9,7 +9,12 @@ import {
   type IntelligenceDataPayload,
 } from '@/components/intelligence/intelligence-client';
 
-export default async function IntelligencePage() {
+export default async function IntelligencePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab: initialTab } = await searchParams;
   return (
     <AuthenticatedShell>
       {async (ctx) => {
@@ -47,7 +52,7 @@ export default async function IntelligencePage() {
           savedRecommendations: recommendations ?? [],
         };
 
-        return <IntelligenceClient initialData={payload} />;
+        return <IntelligenceClient initialData={payload} initialTab={initialTab} />;
       }}
     </AuthenticatedShell>
   );
